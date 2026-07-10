@@ -1,0 +1,42 @@
+---
+- name: Automatizar configuracion de servidores Ubuntu
+  hosts: servidores
+  become: true
+
+  tasks:
+    - name: Actualizar cache de paquetes APT
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Instalar cowsay y htop
+      ansible.builtin.apt:
+        name:
+          - cowsay
+          - htop
+        state: present
+
+    - name: Crear usuario itla
+      ansible.builtin.user:
+        name: itla
+        shell: /bin/bash
+        create_home: true
+        state: present
+
+    - name: Crear carpeta app
+      ansible.builtin.file:
+        path: /home/ansible/app
+        state: directory
+        owner: ansible
+        group: ansible
+        mode: "0755"
+
+    - name: Crear archivo hola.txt
+      ansible.builtin.copy:
+        dest: /home/ansible/app/hola.txt
+        content: |
+          Hola desde Ansible.
+          Este archivo fue creado automaticamente en {{ inventory_hostname }}.
+        owner: ansible
+        group: ansible
+        mode: "0644"
